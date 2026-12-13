@@ -1,3 +1,4 @@
+import ReactMarkdown from 'react-markdown'
 import {Link} from 'react-router-dom'
 import { useState, useEffect } from 'react';
 import { api } from '../services/api';
@@ -306,7 +307,7 @@ export default function EvaluationView() {
                       </div>
 
                       <div className="text-sm" style={{ whiteSpace: 'pre-wrap', maxHeight: '120px', overflow: 'auto' }}>
-                        {attempt.answer_text}
+                        <ReactMarkdown disallowedElements={['img']}>{attempt.answer_text}</ReactMarkdown>
                         
                       </div>
 

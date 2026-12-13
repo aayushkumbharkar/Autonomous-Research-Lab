@@ -1,3 +1,4 @@
+import ReactMarkdown from 'react-markdown'
 import {Link} from 'react-router-dom'
 import Orbit from '../Orbit'
 import { useState } from 'react';
@@ -213,7 +214,7 @@ export default function ResearchView() {
                   )}
                 </div>
                 <div style={{ whiteSpace: 'pre-wrap', lineHeight: 1.7, fontSize: '14px' }}>
-                  {result.answer_text}
+                  <ReactMarkdown disallowedElements={['img']}>{result.answer_text}</ReactMarkdown>
                 </div>
                 {result.reasoning_trace && (
                   <details className="mt-16">
@@ -227,6 +228,7 @@ export default function ResearchView() {
                 )}
               </div>
 
+              {!result.citations?.length && /【[0-9]+】/.test(result.answer_text) && <p role="status" className="guide">The answer contains references that could not be linked. Check the original wording in <Link to="/interview">saved conversations</Link> before relying on it.</p>}
               {/* Citations */}
               {result.citations && result.citations.length > 0 && (
                 <div className="card">
