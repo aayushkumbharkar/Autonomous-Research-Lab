@@ -134,6 +134,9 @@ async def research_query(
     reasoning_trace = f"Retrieved {len(context_chunks)} chunks via hybrid search. " \
                       f"Search metadata: {search_metadata}"
 
+    # Canonicalize model-generated markers before verification, scoring and storage.
+    answer_text = re.sub(r"【([0-9]+)】", r"[\1]", answer_text)
+
     # 4. Verify claims
     verified_claims, claim_support_ratio = verify_claims(
         answer_text,
