@@ -1,3 +1,4 @@
+import Orbit from '../Orbit'
 import { useState } from 'react';
 import { api } from '../services/api';
 
@@ -102,7 +103,7 @@ export default function ResearchView() {
   const [ingesting, setIngesting] = useState(false);
 
   const submitQuery = async () => {
-    if (!query.trim()) return;
+    if (loading || !query.trim()) return;
     setLoading(true);
     setError('');
     setResult(null);
@@ -134,32 +135,25 @@ export default function ResearchView() {
 
   return (
     <>
-      <div className="page-header">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2>🔍 Research Lab</h2>
-            <p>Ask questions and receive grounded, citation-backed answers</p>
-          </div>
-          <button className="btn btn-secondary" onClick={() => setShowIngest(!showIngest)}>
-            📄 {showIngest ? 'Hide' : 'Ingest Data'}
-          </button>
-        </div>
-      </div>
-
-      <div className="page-body">
+      <div className="page-body research">
+        {!result && !loading && !showIngest && <div className="intro">
+          <Orbit/>
+          <h1>What do you want to know?</h1>
+          <p>Ask across your transcripts and trace each answer back to its source.</p>
+        </div>}
         {/* Ingest Panel */}
         {showIngest && (
           <div className="card mb-16" style={{ animation: 'fadeInUp 0.3s ease' }}>
-            <div className="card-title" style={{ marginBottom: '12px' }}>📄 Ingest Transcript</div>
+            <div className="card-title" style={{ marginBottom: '12px' }}>Add a transcript</div>
             <input
               className="input mb-8"
-              placeholder="Filename (e.g., interview_01.txt)"
+              aria-label="Filename" placeholder="Filename (e.g., interview_01.txt)"
               value={ingestName}
               onChange={(e) => setIngestName(e.target.value)}
             />
             <textarea
               className="textarea"
-              placeholder="Paste transcript text here...&#10;&#10;Speaker: Hello, I'm here to discuss...&#10;[00:01] Welcome to the interview..."
+              aria-label="Transcript" placeholder="Paste transcript text here...&#10;&#10;Speaker: Hello, I'm here to discuss...&#10;[00:01] Welcome to the interview..."
               value={ingestText}
               onChange={(e) => setIngestText(e.target.value)}
               style={{ minHeight: '150px' }}
@@ -170,23 +164,16 @@ export default function ResearchView() {
           </div>
         )}
 
-        {/* Query Input */}
-        <div className="card mb-16">
-          <div className="flex gap-12">
-            <input
-              className="input"
-              placeholder="Ask a research question..."
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && submitQuery()}
-              style={{ flex: 1 }}
-            />
-            <button className="btn btn-primary" onClick={submitQuery} disabled={loading}>
-              {loading ? <span className="loading-spinner" /> : '🔍 Research'}
-            </button>
-          </div>
+        <div className="composer">
+          <textarea aria-label="Research question" rows={3} placeholder="Ask a question about your interviews…" value={query} onChange={e=>setQuery(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();submitQuery()}}}/>
+          <footer>
+            <button className="btn" aria-expanded={showIngest} onClick={()=>setShowIngest(!showIngest)}>{showIngest?'Close transcript':'＋ Add transcript'}</button>
+            <button className="btn btn-primary" disabled={loading} onClick={submitQuery}>{loading?'Searching…':'Research ↗'}</button>
+          </footer>
         </div>
-
+        {!result&&!loading&&!showIngest&&<div className="prompts">
+        {['Find recurring themes','Compare perspectives','Spot contradictions'].map(label=><button key={label} onClick={()=>{setQuery(label+' across these interviews.');document.querySelector<HTMLTextAreaElement>('.composer textarea')?.focus()}}>{label}</button>)}
+        </div>}
         {error && (
           <div className="card mb-16" style={{ borderColor: 'rgba(248,113,113,0.3)', background: 'var(--error-bg)' }}>
             <span style={{ color: 'var(--error)' }}>❌ {error}</span>
@@ -289,19 +276,7 @@ export default function ResearchView() {
           </div>
         )}
 
-        {!result && !loading && (
-          <div className="empty-state">
-            <div className="empty-icon">🔬</div>
-            <h3>Ready for Research</h3>
-            <p className="text-muted mt-8">
-              Ingest some data first, then ask a research question.
-              <br />
-              The system will retrieve context, generate a grounded answer,
-              <br />
-              verify claims, compute confidence, and evaluate quality.
-            </p>
-          </div>
-        )}
+        
       </div>
     </>
   );
