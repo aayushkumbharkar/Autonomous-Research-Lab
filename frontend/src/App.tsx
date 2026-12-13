@@ -1,25 +1,31 @@
-import { BrowserRouter, Routes, Route, NavLink, Navigate } from 'react-router-dom';
-import { useState, useEffect, useRef } from 'react';
-import { lazy, Suspense } from 'react';
-import './workspace.css';
-import { api } from './services/api';
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  NavLink,
+  Navigate,
+} from "react-router-dom";
+import { useState, useEffect, useRef } from "react";
+import { lazy, Suspense } from "react";
+import "./workspace.css";
+import { api } from "./services/api";
 
-const InterviewView = lazy(() => import('./pages/InterviewView'));
-const ResearchView = lazy(() => import('./pages/ResearchView'));
-const EvaluationView = lazy(() => import('./pages/EvaluationView'));
+const InterviewView = lazy(() => import("./pages/InterviewView"));
+const ResearchView = lazy(() => import("./pages/ResearchView"));
+const EvaluationView = lazy(() => import("./pages/EvaluationView"));
 
-type ConnectionStatus = 'connecting' | 'online' | 'offline';
+type ConnectionStatus = "connecting" | "online" | "offline";
 
 function App() {
-  const [status, setStatus] = useState<ConnectionStatus>('connecting');
+  const [status, setStatus] = useState<ConnectionStatus>("connecting");
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const checkHealth = async () => {
     try {
       await api.health();
-      setStatus('online');
+      setStatus("online");
     } catch {
-      setStatus('offline');
+      setStatus("offline");
     }
   };
 
@@ -33,19 +39,28 @@ function App() {
   }, []);
 
   const statusLabel: Record<ConnectionStatus, string> = {
-    connecting: 'Connecting to server…',
-    online: 'System Online',
-    offline: 'Server Unreachable',
+    connecting: "Connecting to server…",
+    online: "System Online",
+    offline: "Server Unreachable",
   };
 
   return (
     <BrowserRouter>
       <header className="mast">
-        <strong><i/>Veritas</strong>
+        <strong>
+          <i />
+          Veritas
+        </strong>
         <nav aria-label="Workspace">
-          {['Interview','Research','Evaluation'].map(name => <NavLink key={name} to={'/'+name.toLowerCase()}>{name}</NavLink>)}
+          {["Interview", "Research", "Evaluation"].map((name) => (
+            <NavLink key={name} to={"/" + name.toLowerCase()}>
+              {name}
+            </NavLink>
+          ))}
         </nav>
-        <small role="status" className={status}>{statusLabel[status]}</small>
+        <small role="status" className={status}>
+          {statusLabel[status]}
+        </small>
       </header>
       <main>
         <Suspense fallback={<p role="status">Loading workspace…</p>}>
@@ -55,10 +70,10 @@ function App() {
             <Route path="/research" element={<ResearchView />} />
             <Route path="/evaluation" element={<EvaluationView />} />
           </Routes>
-        </Suspense></main>
+        </Suspense>
+      </main>
     </BrowserRouter>
   );
 }
 
 export default App;
-
