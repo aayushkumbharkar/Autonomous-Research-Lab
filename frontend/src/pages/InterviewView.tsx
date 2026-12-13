@@ -1,3 +1,4 @@
+import {Link} from 'react-router-dom'
 import { useState, useRef, useEffect } from 'react';
 import { api } from '../services/api';
 
@@ -17,6 +18,7 @@ interface Session {
 }
 
 export default function InterviewView() {
+  const [find,setFind]=useState('')
   const [sessions, setSessions] = useState<any[]>([]);
   const [activeSession, setActiveSession] = useState<Session | null>(null);
   const [topic, setTopic] = useState('');
@@ -128,6 +130,7 @@ export default function InterviewView() {
     try {
       const session = await api.startSession(topic);
       setActiveSession(session);
+      setFind("");
       setTopic('');
       setSessions((prev) => [{ ...session, message_count: 1 }, ...prev]);
 
@@ -189,6 +192,7 @@ export default function InterviewView() {
       setSpeakingMsgId(null);
       const result = await api.endSession(activeSession.id);
       setActiveSession(result);
+      setFind("");
     } catch (e: any) {
       alert(e.message);
     } finally {
@@ -213,7 +217,7 @@ export default function InterviewView() {
     <>
       <div className="page-header">
         <h2>Interview studio</h2>
-        <p>Conduct adaptive AI-moderated interviews and explore insights</p>
+        <p>Choose a topic. The AI asks questions and follows up on your answers. Reopen a session below to review both sides.</p>
       </div>
       <div className="page-body studio" style={{ display: 'flex', gap: '24px', height: 'max(540px, calc(100dvh - 200px))' }}>
         {/* Session List */}
@@ -237,7 +241,7 @@ export default function InterviewView() {
           </div>
 
           <div className="card" style={{ flex: 1, overflow: 'auto', padding: '12px' }}>
-            <div className="card-title" style={{ marginBottom: '12px', padding: '0 4px' }}>Past Sessions</div>
+            <div className="card-title" style={{ marginBottom: '12px', padding: '0 4px' }}>Saved conversations</div>
             {sessions.length === 0 ? (
               <div className="text-sm text-muted" style={{ textAlign: 'center', padding: '20px 0' }}>
                 No sessions yet
@@ -325,7 +329,7 @@ export default function InterviewView() {
               <div className="voiceprint" aria-hidden="true">{Array.from({length:45},(_,i)=><i key={i} style={{height:10+Math.abs(Math.cos(i*.4))*Math.sin(i*Math.PI/45)*78}}/>)}</div>
               <h3>Start a conversation</h3>
               <p className="text-muted mt-8">
-                Enter a topic and start an AI-moderated interview session
+                Type your answers or dictate them. End the interview for a summary and to add the transcript to Research.
               </p>
             </div>
           ) : (
@@ -353,22 +357,28 @@ export default function InterviewView() {
                       }}
                       style={{ cursor: 'pointer' }}
                     />
-                    <span>🔊 Auto-Speak</span>
+                    <span>Read new AI questions aloud</span>
                   </label>
                   {activeSession.status === 'active' && (
-                    <button className="btn btn-secondary btn-sm" onClick={endSession}>
-                      End & Summarize
+                    <button className="btn btn-secondary btn-sm" disabled={loading || sendingMsg} onClick={endSession}>
+                      {loading ? 'Summarizing…' : 'End & summarize'}
                     </button>
                   )}
                 </div>
               </div>
 
-              {/* Messages */}
+              {activeSession.status==='active' ? <p className="guide">The mic types what you say. Check the text before pressing Send. Ending creates a summary and submits this transcript for search.</p> :
+              <div className="guide">
+                <input className="input" type="search" aria-label="Find exact text in this conversation" placeholder="Find words in this conversation…" value={find} onChange={e=>setFind(e.target.value)}/>
+                <Link to="/research">Ask across indexed transcripts →</Link>
+              </div>}
               <div className="chat-messages" style={{ flex: 1, overflow: 'auto' }}>
-                {activeSession.messages.map((msg) => (
+                {activeSession.status!=='active' && find.trim() && !activeSession.messages.some(m=>m.content.toLowerCase().includes(find.trim().toLowerCase())) && <p role="status">No matching messages in this conversation.</p>}
+                {activeSession.messages.map((msg,index,all) => (
+                  activeSession.status!=='active' && find.trim() && !all.slice(Math.max(0,index-1),index+2).some(m=>m.content.toLowerCase().includes(find.trim().toLowerCase())) ? null :
                   <div key={msg.id} className={`message ${msg.role}`}>
                     <div className="message-avatar">
-                      {msg.role === 'moderator' ? '🤖' : '👤'}
+                      {msg.role === 'moderator' ? 'AI' : 'You'}
                     </div>
                     <div
                       className="message-bubble"
@@ -377,7 +387,7 @@ export default function InterviewView() {
                         paddingRight: msg.role === 'moderator' ? '40px' : '16px',
                       }}
                     >
-                      {msg.content}
+                      {activeSession.status!=='active' && find.trim() && msg.content.toLowerCase().includes(find.trim().toLowerCase()) ? <mark>{msg.content}</mark> : msg.content}
                       {msg.role === 'moderator' && (
                         <button
                           onClick={() => speakText(msg.content, msg.id)}
@@ -438,7 +448,7 @@ export default function InterviewView() {
                       fontSize: '16px',
                       ...(isListening ? { animation: 'pulse 1.5s infinite' } : {}),
                     }}
-                    title={isListening ? "Stop voice recognition" : "Speak (voice typing)"}
+                    aria-label={isListening ? 'Stop dictation' : 'Dictate a reply'} title={isListening ? "Stop voice recognition" : "Speak (voice typing)"}
                     type="button"
                   >
                     {isListening ? '🛑' : '🎙️'}

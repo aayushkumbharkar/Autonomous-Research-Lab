@@ -329,3 +329,12 @@ main {
 .voiceprint i {
   flex-shrink: 1;
 }
+
+.guide{font-size:14px;line-height:1.55;color:var(--text-secondary);padding:10px 0}
+.guide a,.intro a,.evaluation a{color:#254fce;text-underline-offset:3px}
+.guide input{margin-bottom:8px}
+.studio .message-avatar{font-size:12px;font-weight:600}
+.studio .chat-messages{min-height:130px}
+.studio .chat-container{overflow:auto}
+.studio .chat-container>.card{max-height:24vh;overflow:auto;flex-shrink:0}
+.studio mark{background:#ffe6b0;color:#17223e}
