@@ -1,9 +1,12 @@
 import { BrowserRouter, Routes, Route, NavLink, Navigate } from 'react-router-dom';
 import { useState, useEffect, useRef } from 'react';
-import InterviewView from './pages/InterviewView';
-import ResearchView from './pages/ResearchView';
-import EvaluationView from './pages/EvaluationView';
+import { lazy, Suspense } from 'react';
+import './workspace.css';
 import { api } from './services/api';
+
+const InterviewView = lazy(() => import('./pages/InterviewView'));
+const ResearchView = lazy(() => import('./pages/ResearchView'));
+const EvaluationView = lazy(() => import('./pages/EvaluationView'));
 
 type ConnectionStatus = 'connecting' | 'online' | 'offline';
 
@@ -16,7 +19,7 @@ function App() {
       await api.health();
       setStatus('online');
     } catch {
-      setStatus((prev) => (prev === 'online' ? 'offline' : prev));
+      setStatus('offline');
     }
   };
 
@@ -35,80 +38,24 @@ function App() {
     offline: 'Server Unreachable',
   };
 
-  const statusDotClass: Record<ConnectionStatus, string> = {
-    connecting: 'connecting',
-    online: 'active',
-    offline: 'completed',
-  };
-
   return (
     <BrowserRouter>
-      <div className="app-layout">
-        {/* Sidebar */}
-        <aside className="sidebar">
-          <div className="sidebar-logo">
-            <div className="logo-icon">🔬</div>
-            <div>
-              <h1>Research Lab</h1>
-              <span className="subtitle">Autonomous AI Platform</span>
-            </div>
-          </div>
-          <nav>
-            <ul className="nav-links">
-              <li>
-                <NavLink
-                  to="/interview"
-                  className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
-                >
-                  <span className="nav-icon">💬</span>
-                  Interview
-                </NavLink>
-              </li>
-              <li>
-                <NavLink
-                  to="/research"
-                  className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
-                >
-                  <span className="nav-icon">🔍</span>
-                  Research
-                </NavLink>
-              </li>
-              <li>
-                <NavLink
-                  to="/evaluation"
-                  className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
-                >
-                  <span className="nav-icon">📊</span>
-                  Evaluation
-                </NavLink>
-              </li>
-            </ul>
-          </nav>
-          <div style={{ marginTop: 'auto', paddingTop: '24px', borderTop: '1px solid var(--border)' }}>
-            <div className="text-sm text-muted" style={{ padding: '0 12px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span className={`status-dot ${statusDotClass[status]}`}></span>
-                {statusLabel[status]}
-              </div>
-              {status === 'connecting' && (
-                <div style={{ fontSize: '11px', opacity: 0.6, marginTop: '4px', paddingLeft: '18px' }}>
-                  Free-tier servers may take up to 60s to wake up.
-                </div>
-              )}
-            </div>
-          </div>
-        </aside>
-
-        {/* Main Content */}
-        <main className="main-content">
+      <header className="mast">
+        <strong><i/>Veritas</strong>
+        <nav aria-label="Workspace">
+          {['Interview','Research','Evaluation'].map(name => <NavLink key={name} to={'/'+name.toLowerCase()}>{name}</NavLink>)}
+        </nav>
+        <small role="status" className={status}>{statusLabel[status]}</small>
+      </header>
+      <main>
+        <Suspense fallback={<p role="status">Loading workspace…</p>}>
           <Routes>
             <Route path="/" element={<Navigate to="/research" replace />} />
             <Route path="/interview" element={<InterviewView />} />
             <Route path="/research" element={<ResearchView />} />
             <Route path="/evaluation" element={<EvaluationView />} />
           </Routes>
-        </main>
-      </div>
+        </Suspense></main>
     </BrowserRouter>
   );
 }
