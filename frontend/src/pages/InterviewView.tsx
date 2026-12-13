@@ -212,17 +212,17 @@ export default function InterviewView() {
   return (
     <>
       <div className="page-header">
-        <h2>💬 Interview Lab</h2>
+        <h2>Interview studio</h2>
         <p>Conduct adaptive AI-moderated interviews and explore insights</p>
       </div>
-      <div className="page-body" style={{ display: 'flex', gap: '24px', height: 'calc(100vh - 100px)' }}>
+      <div className="page-body studio" style={{ display: 'flex', gap: '24px', height: 'max(540px, calc(100dvh - 200px))' }}>
         {/* Session List */}
         <div style={{ width: '280px', flexShrink: 0, display: 'flex', flexDirection: 'column', gap: '16px' }}>
           <div className="card" style={{ padding: '16px' }}>
             <div className="card-title" style={{ marginBottom: '12px' }}>New Interview</div>
             <input
               className="input"
-              placeholder="Interview topic..."
+              aria-label="Interview topic" placeholder="Interview topic..."
               value={topic}
               onChange={(e) => setTopic(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && startSession()}
@@ -232,7 +232,7 @@ export default function InterviewView() {
               onClick={startSession}
               disabled={loading || !topic.trim()}
             >
-              {loading ? <span className="loading-spinner" /> : '🎙️ Start Session'}
+              {loading ? <span className="loading-spinner" /> : 'Start interview →'}
             </button>
           </div>
 
@@ -322,8 +322,8 @@ export default function InterviewView() {
         <div className="card" style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
           {!activeSession ? (
             <div className="empty-state" style={{ flex: 1 }}>
-              <div className="empty-icon">🎙️</div>
-              <h3>Start an Interview</h3>
+              <div className="voiceprint" aria-hidden="true">{Array.from({length:45},(_,i)=><i key={i} style={{height:10+Math.abs(Math.cos(i*.4))*Math.sin(i*Math.PI/45)*78}}/>)}</div>
+              <h3>Start a conversation</h3>
               <p className="text-muted mt-8">
                 Enter a topic and start an AI-moderated interview session
               </p>
@@ -414,7 +414,7 @@ export default function InterviewView() {
               {/* Summary */}
               {activeSession.summary && (
                 <div className="card mt-16" style={{ background: 'var(--bg-tertiary)' }}>
-                  <div className="card-title" style={{ marginBottom: '8px' }}>📝 Session Summary</div>
+                  <div className="card-title" style={{ marginBottom: '8px' }}>Session summary</div>
                   <div className="text-sm" style={{ whiteSpace: 'pre-wrap' }}>
                     {activeSession.summary}
                   </div>
@@ -445,7 +445,7 @@ export default function InterviewView() {
                   </button>
                   <input
                     className="input"
-                    placeholder={isListening ? "Listening... speak now..." : "Type your response..."}
+                    aria-label="Response" placeholder={isListening ? "Listening... speak now..." : "Type your response..."}
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && sendMessage()}
