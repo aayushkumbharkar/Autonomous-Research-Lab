@@ -22,11 +22,19 @@ export default function EvaluationView() {
   const [loading, setLoading] = useState(false);
   const [coverage, setCoverage] = useState<any>(null);
 
-  useEffect(() => {
-    api.listQueries().then(setQueries).catch(console.error);
-    api.listEvalRuns().then(setEvalRuns).catch(console.error);
-    api.coverage().then(setCoverage).catch(() => {});
-  }, []);
+  const [notice,setNotice]=useState('Loading evaluation history…')
+  useEffect(()=>{
+    let active=true
+    Promise.allSettled([api.listQueries(),api.listEvalRuns(),api.coverage()]).then(([history,runs,data])=>{
+      if(!active)return
+      if(history.status==='fulfilled')setQueries(history.value)
+      if(runs.status==='fulfilled')setEvalRuns(runs.value)
+      if(data.status==='fulfilled')setCoverage(data.value)
+      const missing=[history,runs,data].flatMap((res,i)=>res.status==='rejected'?[['queries','scores','coverage'][i]]:[])
+      setNotice(missing.length?'Could not load '+missing.join(', ')+'. Refresh to retry.':'')
+    })
+    return ()=>{active=false}
+  },[]);
 
   const loadComparison = async (queryId: string) => {
     setSelectedQuery(queryId);
@@ -45,15 +53,15 @@ export default function EvaluationView() {
   return (
     <>
       <div className="page-header">
-        <h2>📊 Evaluation Dashboard</h2>
+        <h2>Evaluation</h2>
         <p>Review scores, failure explanations, retry comparisons, and system health</p>
       </div>
 
-      <div className="page-body">
+      <div className="page-body evaluation">{notice && <p role="status" className="mb-16">{notice}</p>}
         {/* Data Coverage */}
         {coverage && (
           <div className="card mb-16">
-            <div className="card-title mb-16">📦 Data Coverage</div>
+            <div className="card-title mb-16">Source coverage</div>
             <div className="grid-3">
               <div className="score-card">
                 <div className="score-label">Transcripts</div>
@@ -89,7 +97,7 @@ export default function EvaluationView() {
         {/* Eval Runs Summary */}
         {evalRuns.length > 0 && (
           <div className="card mb-16">
-            <div className="card-title mb-16">🏅 Recent Evaluations</div>
+            <div className="card-title mb-16">Recent evaluations</div>
             <div style={{ overflowX: 'auto' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
                 <thead>
@@ -197,11 +205,11 @@ export default function EvaluationView() {
 
         {/* Failure Replay */}
         <div className="card mb-16">
-          <div className="card-title mb-16">🔁 Failure Replay — Retry Comparisons</div>
+          <div className="card-title mb-16">Retry comparisons</div>
 
-          {queries.length === 0 ? (
+          {notice && !queries.length ? null : queries.length === 0 ? (
             <div className="empty-state">
-              <div className="empty-icon">📝</div>
+              <a href="/research">Open research ↗</a>
               <p className="text-muted">No queries yet. Run a research query first.</p>
             </div>
           ) : (

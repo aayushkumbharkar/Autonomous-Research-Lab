@@ -40,3 +40,5 @@ main .card:hover{box-shadow:none}
 .voiceprint{height:112px;display:flex;align-items:center;justify-content:center;gap:3px}.voiceprint i{background:#365bcc;width:3px;border-radius:5px}.voiceprint i:nth-child(n+30){background:#e68262}
 .studio>*{min-width:0}.studio .chat-container>.flex{flex-wrap:wrap;gap:12px}
 @media(max-width:850px){main .studio{flex-direction:column;height:auto!important}.studio>div:first-child{width:100%!important}.studio>div:first-child>.card:last-child{max-height:168px;flex:auto!important}.studio>div:last-child{flex:auto!important;min-height:360px}.studio .chat-container{height:70dvh!important}.studio .btn{padding:10px}.studio .empty-state{padding:24px 0}}
+
+.evaluation{font-variant-numeric:tabular-nums}.evaluation .card{overflow-x:auto}.evaluation .score-card{border-radius:12px;background:#f1f4fc}.evaluation .score-value{font-family:Georgia,serif}.evaluation .score-label{color:#46546c}
