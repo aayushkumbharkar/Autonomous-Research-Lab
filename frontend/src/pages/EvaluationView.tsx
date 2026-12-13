@@ -1,3 +1,4 @@
+import {Link} from 'react-router-dom'
 import { useState, useEffect } from 'react';
 import { api } from '../services/api';
 
@@ -54,7 +55,7 @@ export default function EvaluationView() {
     <>
       <div className="page-header">
         <h2>Evaluation</h2>
-        <p>Review scores, failure explanations, retry comparisons, and system health</p>
+        <p>Review how well the AI answered research questions. Scores measure answer quality, not your interview performance.</p>
       </div>
 
       <div className="page-body evaluation">{notice && <p role="status" className="mb-16">{notice}</p>}
@@ -205,7 +206,7 @@ export default function EvaluationView() {
 
         {/* Failure Replay */}
         <div className="card mb-16">
-          <div className="card-title mb-16">Retry comparisons</div>
+          <div className="card-title mb-16">Research history</div><p className="guide">Select a question to review the AI’s answers and compare attempts. For the original dialogue, <Link to="/interview">open saved conversations</Link>.</p>
 
           {notice && !queries.length ? null : queries.length === 0 ? (
             <div className="empty-state">
@@ -305,8 +306,8 @@ export default function EvaluationView() {
                       </div>
 
                       <div className="text-sm" style={{ whiteSpace: 'pre-wrap', maxHeight: '120px', overflow: 'auto' }}>
-                        {attempt.answer_text.slice(0, 500)}
-                        {attempt.answer_text.length > 500 ? '...' : ''}
+                        {attempt.answer_text}
+                        
                       </div>
 
                       {attempt.improvement !== 0 && (

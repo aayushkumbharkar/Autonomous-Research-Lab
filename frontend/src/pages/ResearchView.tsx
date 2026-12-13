@@ -1,3 +1,4 @@
+import {Link} from 'react-router-dom'
 import Orbit from '../Orbit'
 import { useState } from 'react';
 import { api } from '../services/api';
@@ -138,10 +139,10 @@ export default function ResearchView() {
       <div className="page-body research">
         {!result && !loading && !showIngest && <div className="intro">
           <Orbit/>
-          <h1>What do you want to know?</h1>
-          <p>Ask across your transcripts and trace each answer back to its source.</p>
+          <h1>Explore your interviews</h1>
+          <p><Link to="/interview">Practice with an AI interviewer</Link> or add a transcript below. Ask a question to get an answer with sources.</p>
         </div>}
-        {/* Ingest Panel */}
+        <p className="guide" style={{textAlign:'center'}}>Research searches all indexed transcripts. For exact wording, <Link to="/interview">open a saved conversation</Link>.</p>
         {showIngest && (
           <div className="card mb-16" style={{ animation: 'fadeInUp 0.3s ease' }}>
             <div className="card-title" style={{ marginBottom: '12px' }}>Add a transcript</div>
@@ -172,7 +173,7 @@ export default function ResearchView() {
           </footer>
         </div>
         {!result&&!loading&&!showIngest&&<div className="prompts">
-        {['Find recurring themes','Compare perspectives','Spot contradictions'].map(label=><button key={label} onClick={()=>{setQuery(label+' across these interviews.');document.querySelector<HTMLTextAreaElement>('.composer textarea')?.focus()}}>{label}</button>)}
+        {['Summarize the questions and replies','Compare perspectives','Spot contradictions'].map(label=><button key={label} onClick={()=>{setQuery(label+' across these interviews.');document.querySelector<HTMLTextAreaElement>('.composer textarea')?.focus()}}>{label}</button>)}
         </div>}
         {error && (
           <div className="card mb-16" style={{ borderColor: 'rgba(248,113,113,0.3)', background: 'var(--error-bg)' }}>
@@ -196,7 +197,7 @@ export default function ResearchView() {
               {/* Answer */}
               <div className="card">
                 <div className="card-header">
-                  <span className="card-title">Answer</span>
+                  <span className="card-title">Answer</span><Link to="/evaluation">Review answer quality →</Link>
                   {result.eval_scores && (
                     <span
                       className={`risk-badge ${

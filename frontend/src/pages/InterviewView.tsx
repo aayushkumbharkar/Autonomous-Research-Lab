@@ -207,6 +207,7 @@ export default function InterviewView() {
       }
       setSpeakingMsgId(null);
       const session = await api.getSession(id);
+      setFind("");
       setActiveSession(session);
     } catch (e: any) {
       alert(e.message);
